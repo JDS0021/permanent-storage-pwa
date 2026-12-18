@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <meta name="theme-color" content="#1B5E4A" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>To Permanent Storage</title>
+  <style>
+    :root {
+      --md-bg: #F4F6F9;
+      --md-surface: #FFFFFF;
+      --md-primary: #1B5E4A;
+      --md-primary-container: #D3ECE2;
+      --md-on-primary-container: #0B3326;
+      --md-outline: #CFD8DC;
+      --md-text: #1A1C1E;
+      --md-subtext: #546E7A;
+      --md-error: #B3261E;
+    }
+    * { box-sizing: border-box; font-family: "Roboto", system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; padding: 16px;
+      background: var(--md-bg); color: var(--md-text);
+      display: flex; justify-content: center;
+      min-height: 100vh;
+    }
+    .sheet {
+      width: 100%; max-width: 460px;
+      background: var(--md-surface);
+      border-radius: 28px; padding: 22px 20px;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.08);
+      align-self: flex-start;
+    }
+    .header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .header h1 { font-size: 20px; font-weight: 600; margin: 0; }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .badge {
+      font-size: 12px; font-weight: 500;
+      background: var(--md-primary-container); color: var(--md-on-primary-container);
+      padding: 5px 12px; border-radius: 999px;
+    }
+    .icon-btn {
+      background: #F1F5F9; border: none; border-radius: 50%;
+      width: 34px; height: 34px; font-size: 16px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .label {
+      font-size: 12px; font-weight: 600; color: var(--md-subtext);
+      text-transform: uppercase; letter-spacing: 0.4px; margin: 16px 0 8px;
+    }
+    input[type="text"], input[type="password"], input[type="url"], textarea {
+      width: 100%; padding: 12px 14px;
+      border-radius: 14px; border: 1.5px solid var(--md-outline);
+      font-size: 15px; outline: none; background: #FAFBFD;
+    }
+    input:focus, textarea:focus { border-color: var(--md-primary); background: #FFF; }
+    textarea { resize: vertical; min-height: 76px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      padding: 8px 14px; border-radius: 999px;
+      border: 1px solid var(--md-outline);
+      background: #FFF; color: var(--md-text);
+      font-size: 14px; font-weight: 500; cursor: pointer;
+      transition: all 0.15s ease; user-select: none;
+    }
+    .chip.selected {
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+      border-color: var(--md-primary);
+    }
+    .switch-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 14px; margin-top: 10px;
+      background: #F8FAFC; border-radius: 16px;
+    }
+    .switch-row span { font-size: 15px; font-weight: 500; }
+    .switch { position: relative; width: 48px; height: 28px; display: inline-block; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0;
+      background: #CBD5E1; border-radius: 999px; transition: 0.2s;
+    }
+    .slider:before {
+      position: absolute; content: ""; height: 20px; width: 20px;
+      left: 4px; bottom: 4px; background: white; border-radius: 50%; transition: 0.2s;
+    }
+    input:checked + .slider { background: var(--md-primary); }
+    input:checked + .slider:before { transform: translateX(20px); }
+    .actions { display: flex; gap: 10px; margin-top: 22px; }
+    button.primary, button.secondary {
+      flex: 1; padding: 13px; border-radius: 999px;
+      font-size: 15px; font-weight: 600; border: none; cursor: pointer;
+    }
+    .secondary { background: transparent; color: var(--md-subtext); border: 1px solid var(--md-outline); }
+    .primary { background: var(--md-primary); color: #FFF; }
+    .primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .status {
+      text-align: center; font-size: 13px; color: var(--md-subtext);
+      margin-top: 12px; min-height: 18px; word-break: break-word;
+    }
+    .status.error { color: var(--md-error); }
+    .status.ok { color: var(--md-primary); font-weight: 500; }
+    .hidden { display: none !important; }
+    .preview-list { font-size: 13px; color: var(--md-subtext); margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <!-- Main Share View -->
+    <div id="mainView">
+      <div class="header">
+        <h1>To Permanent Storage</h1>
+        <div class="header-right">
+          <span class="badge" id="sourceBadge">Note</span>
+          <button class="icon-btn" title="Webhook Settings" onclick="openSettings()">&#9881;</button>
+        </div>
+      </div>
+
+      <div class="label">Title (optional)</div>
+      <input type="text" id="titleInput" placeholder="Auto-detected from note or URL" />
+
+      <div class="label">Content</div>
+      <textarea id="textInput" placeholder="Paste text, link, or share from another app..."></textarea>
+      <div class="preview-list" id="attachmentSummary"></div>
+
+      <div class="label">Categories &amp; Tags</div>
+      <div class="chips" id="chipContainer">
+        <div class="chip" data-tag="recipes">recipes</div>
+        <div class="chip" data-tag="codes">codes</div>
+        <div class="chip" data-tag="woodwork">woodwork</div>
+        <div class="chip" data-tag="garden">garden</div>
+      </div>
+      <input type="text" id="customTags" placeholder="Add new tags (comma-separated)" style="margin-top: 10px;" />
+
+      <div class="switch-row hidden" id="ocrRow">
+        <span>Run OCR on attached images</span>
+        <label class="switch">
+          <input type="checkbox" id="ocrToggle" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="switch-row hidden" id="transcribeRow">
+        <span>Transcribe audio note</span>
+        <label class="switch">
+          <input type="checkbox" id="transcribeToggle" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="actions">
+        <button class="secondary" onclick="resetForm()">Clear</button>
+        <button class="primary" id="saveBtn" onclick="submitNote()">Save</button>
+      </div>
+      <div class="status" id="statusMsg"></div>
+    </div>
+
+    <!-- Settings View (Stored locally on this device only) -->
+    <div id="settingsView" class="hidden">
+      <div class="header">
+        <h1>Connection Settings</h1>
+        <button class="icon-btn" title="Back" onclick="closeSettings()">&#10005;</button>
+      </div>
+      <p style="font-size: 13px; color: var(--md-subtext); margin-top: 0;">
+        Saved only in this browser's local storage. Nothing is stored in GitHub.
+      </p>
+
+      <div class="label">Apps Script /exec URL</div>
+      <input type="url" id="settingUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+
+      <div class="label">SECRET_TOKEN</div>
+      <input type="password" id="settingToken" placeholder="Your Script Properties passphrase" />
+
+      <div class="actions">
+        <button class="secondary" onclick="closeSettings()">Cancel</button>
+        <button class="primary" onclick="saveSettings()">Save Locally</button>
+      </div>
+      <div class="status" id="settingsStatus"></div>
+    </div>
+  </div>
+
+<script>
+  const SHARE_CACHE = "tps-share-cache-v1";
+  const selectedTags = new Set();
+  let attachedImages = [];
+  let attachedAudio = null;
+
+  // Register Service Worker
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+
+  // Toggle tag chips
+  document.querySelectorAll(".chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const tag = chip.dataset.tag;
+      chip.classList.toggle("selected");
+      selectedTags.has(tag) ? selectedTags.delete(tag) : selectedTags.add(tag);
+    });
+  });
+
+  // Load saved config or prompt on first run
+  window.addEventListener("DOMContentLoaded", async () => {
+    const url = localStorage.getItem("tps_webhook_url");
+    const token = localStorage.getItem("tps_secret_token");
+    if (!url || !token) {
+      openSettings();
+    }
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("shared") === "1") {
+      await loadSharedData();
+    }
+  });
+
+  function openSettings() {
+    document.getElementById("settingUrl").value = localStorage.getItem("tps_webhook_url") || "";
+    document.getElementById("settingToken").value = localStorage.getItem("tps_secret_token") || "";
+    document.getElementById("settingsStatus").textContent = "";
+    document.getElementById("mainView").classList.add("hidden");
+    document.getElementById("settingsView").classList.remove("hidden");
+  }
+
+  function closeSettings() {
+    document.getElementById("settingsView").classList.add("hidden");
+    document.getElementById("mainView").classList.remove("hidden");
+  }
+
+  function saveSettings() {
+    const url = document.getElementById("settingUrl").value.trim();
+    const token = document.getElementById("settingToken").value.trim();
+    const status = document.getElementById("settingsStatus");
+
+    if (!url || !token) {
+      status.className = "status error";
+      status.textContent = "Please enter both your /exec URL and SECRET_TOKEN.";
+      return;
+    }
+    localStorage.setItem("tps_webhook_url", url);
+    localStorage.setItem("tps_secret_token", token);
+    closeSettings();
+    setStatus("Settings saved locally on this device.", "ok");
+  }
+
+  async function loadSharedData() {
+    try {
+      const cache = await caches.open(SHARE_CACHE);
+      const metaRes = await cache.match("./__shared_meta__");
+      if (!metaRes) return;
+
+      const meta = await metaRes.json();
+      const combinedText = [meta.text, meta.url].filter(Boolean).join("\n").trim();
+
+      if (meta.title) document.getElementById("titleInput").value = meta.title;
+      if (combinedText) document.getElementById("textInput").value = combinedText;
+
+      attachedImages = [];
+      attachedAudio = null;
+
+      for (let i = 0; i < (meta.fileCount || 0); i++) {
+        const fileRes = await cache.match(`./__shared_file_${i}__`);
+        if (!fileRes) continue;
+        const mime = fileRes.headers.get("Content-Type") || "application/octet-stream";
+        const fileName = decodeURIComponent(fileRes.headers.get("X-File-Name") || `file_${i}`);
+        const blob = await fileRes.blob();
+        const base64 = await blobToBase64(blob);
+
+        if (mime.startsWith("image/")) {
+          attachedImages.push({ base64, mimeType: mime, fileName });
+        } else if (mime.startsWith("audio/")) {
+          attachedAudio = { base64, mimeType: mime, fileName };
+        }
+      }
+
+      // Update UI badges and contextual toggles
+      const badge = document.getElementById("sourceBadge");
+      const summary = [];
+      if (attachedImages.length > 0) {
+        document.getElementById("ocrRow").classList.remove("hidden");
+        badge.textContent = attachedImages.length > 1 ? `${attachedImages.length} Images` : "Image";
+        summary.push(`${attachedImages.length} image(s) attached`);
+      }
+      if (attachedAudio) {
+        document.getElementById("transcribeRow").classList.remove("hidden");
+        badge.textContent = "Voice Note";
+        summary.push(`Audio attached: ${attachedAudio.fileName}`);
+      }
+      if (attachedImages.length === 0 && !attachedAudio && /^https?:\/\/\S+$/i.test(combinedText)) {
+        badge.textContent = "Web Clip";
+      }
+      document.getElementById("attachmentSummary").textContent = summary.join(" • ");
+
+      // Clear temporary share cache after reading
+      await caches.delete(SHARE_CACHE);
+      window.history.replaceState({}, document.title, "./index.html");
+    } catch (err) {
+      setStatus("Could not load shared data: " + err.message, "error");
+    }
+  }
+
+  function blobToBase64(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  function getTags() {
+    const custom = document.getElementById("customTags").value
+      .split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+    return [...new Set([...selectedTags, ...custom])].join(",");
+  }
+
+  function setStatus(msg, type = "") {
+    const el = document.getElementById("statusMsg");
+    el.className = "status " + type;
+    el.textContent = msg;
+  }
+
+  function resetForm() {
+    document.getElementById("titleInput").value = "";
+    document.getElementById("textInput").value = "";
+    document.getElementById("customTags").value = "";
+    document.getElementById("attachmentSummary").textContent = "";
+    document.getElementById("sourceBadge").textContent = "Note";
+    document.getElementById("ocrRow").classList.add("hidden");
+    document.getElementById("transcribeRow").classList.add("hidden");
+    document.querySelectorAll(".chip.selected").forEach((c) => c.classList.remove("selected"));
+    selectedTags.clear();
+    attachedImages = [];
+    attachedAudio = null;
+    setStatus("");
+  }
+
+  async function submitNote() {
+    const webhookUrl = localStorage.getItem("tps_webhook_url");
+    const secretToken = localStorage.getItem("tps_secret_token");
+
+    if (!webhookUrl || !secretToken) {
+      openSettings();
+      return;
+    }
+
+    const payload = {
+      token: secretToken,
+      title: document.getElementById("titleInput").value.trim(),
+      text: document.getElementById("textInput").value.trim(),
+      tags: getTags(),
+      runOcr: document.getElementById("ocrToggle").checked,
+      runTranscribe: document.getElementById("transcribeToggle").checked,
+      images: attachedImages,
+      audioBase64: attachedAudio ? attachedAudio.base64 : "",
+      audioMimeType: attachedAudio ? attachedAudio.mimeType : "",
+      audioFileName: attachedAudio ? attachedAudio.fileName : ""
+    };
+
+    if (!payload.text && payload.images.length === 0 && !payload.audioBase64) {
+      setStatus("Add text, an image, or an audio note first.", "error");
+      return;
+    }
+
+    const btn = document.getElementById("saveBtn");
+    btn.disabled = true;
+    setStatus("Saving to Google Drive...");
+
+    try {
+      // Send as text/plain to avoid CORS preflight with Google Apps Script
+      const res = await fetch(webhookUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      const reply = (await res.text()).trim();
+      if (reply.toLowerCase().startsWith("error")) {
+        setStatus(reply, "error");
+      } else {
+        setStatus(reply || "Saved to Google Drive!", "ok");
+        setTimeout(() => resetForm(), 1800);
+      }
+    } catch (err) {
+      setStatus("Network error: " + err.message, "error");
+    } finally {
+      btn.disabled = false;
+    }
+  }
+</script>
+</body>
+</html>
