@@ -1,0 +1,38 @@
+{
+  "name": "To Permanent Storage",
+  "short_name": "Permanent Storage",
+  "description": "Save notes, web clips, images, and voice notes straight to Google Drive MarkdownVault.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F4F6F9",
+  "theme_color": "#1B5E4A",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='40' fill='%231B5E4A'/><text x='96' y='125' font-size='100' text-anchor='middle' fill='white' font-family='sans-serif'>M</text></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='96' fill='%231B5E4A'/><text x='256' y='330' font-size='260' text-anchor='middle' fill='white' font-family='sans-serif'>M</text></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ],
+  "share_target": {
+    "action": "./index.html",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url",
+      "files": [
+        {
+          "name": "media",
+          "accept": ["image/*", "audio/*"]
+        }
+      ]
+    }
+  }
+}
